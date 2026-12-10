@@ -24,6 +24,10 @@ public enum Nivel {
         return filas;
     }
 
+    public int getParejas(){
+        return (filas*columnas)/2;
+    }
+
     public String getNombre() {
         return nombre;
     }

@@ -1,0 +1,60 @@
+package co.edu.univalle.poe.mvc.model;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Tablero implements Serializable {
+
+    private static final long SerialVersionUID = 1l;
+    private int filas;
+    private int columnas;
+
+    private Carta[][] tableroCartas;
+
+    Tablero(Nivel nivel){
+        filas = nivel.getFilas();
+        columnas = nivel.getColumnas();
+        tableroCartas = new Carta[filas][columnas];
+        inicializarCartas(nivel);
+    }
+
+    private void inicializarCartas(Nivel nivel){
+        int parejas = nivel.getParejas();
+        List<Simbolo> total = new ArrayList<>(List.of(Simbolo.values()));
+
+        //Verificamos que existan suficientes simbolos disponibles
+        if (parejas > total.size()){
+            throw new IllegalStateException("No hay suficientes simbolos para cargar el nivel " + nivel.getNombre() + ".");
+        }
+
+        Collections.shuffle(total);
+
+        List<Carta> mazo = new ArrayList<>();
+        for(int i = 0; i < parejas; i++){
+            Simbolo simbolo = total.get(i);
+            mazo.add(new Carta(simbolo));
+            mazo.add(new Carta(simbolo));
+        }
+
+        Collections.shuffle(mazo);
+
+        //Creamos la matriz que representa la posicion en el tablero de las cartas.
+        int contador = 0;
+        for(int i = 0; i < filas; i++){
+            for(int j = 0; j < columnas; j++){
+                tableroCartas[i][j] = mazo.get(contador++);
+            }
+        }
+
+    }
+
+    public int getFilas() {
+        return filas;
+    }
+
+    public int getColumnas() {
+        return columnas;
+    }
+}
