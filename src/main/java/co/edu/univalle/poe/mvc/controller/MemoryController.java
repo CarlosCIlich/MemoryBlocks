@@ -4,20 +4,29 @@ import javafx.animation.FadeTransition;
 import javafx.animation.TranslateTransition;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
+import javafx.scene.image.Image;
 import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.animation.AnimationTimer;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 import java.net.URL;
@@ -148,6 +157,23 @@ public class MemoryController {
                 mediaPlayer.play();
             });
             mediaPlayer.play();
+        }
+    }
+
+    @FXML
+    private void onMostrarAyuda() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/co/edu/univalle/poe/mvc/view/help-view.fxml"));
+            Stage stage = new Stage();
+            stage.getIcons().add(new Image(Objects.requireNonNull(
+                    MemoryController.class.getResourceAsStream("/co/edu/univalle/poe/mvc/images/icon.png")
+            )));
+            stage.setTitle("Ayuda Memory Game");
+            stage.setScene(new Scene(loader.load()));
+            stage.setResizable(false);
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 

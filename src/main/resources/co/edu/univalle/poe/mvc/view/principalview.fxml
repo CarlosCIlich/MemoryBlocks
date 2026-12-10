@@ -161,6 +161,11 @@
     </center>
 
 </BorderPane>
+    <Button fx:id="Ayuda" onAction="#onMostrarAyuda" prefHeight="34.0" prefWidth="34.0" style="-fx-text-fill: black; -fx-background-radius: 50; -fx-font-weight: bold; -fx-font-size: 14px; -fx-cursor: hand;" text="?" StackPane.alignment="TOP_RIGHT">
+        <StackPane.margin>
+            <Insets right="18.0" top="18.0" />
+        </StackPane.margin>
+    </Button>
     <Pane fx:id="capaNieve" mouseTransparent="true" />
 
 </StackPane>
