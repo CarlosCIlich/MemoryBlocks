@@ -49,7 +49,7 @@ public class MemoryController {
 
     @FXML
     public void initialize() {
-        iniciarMusicaFondo();
+        reproducirMusica("/co/edu/univalle/poe/mvc/music/normal.mp3");
         EasterEgg();
 
     }
@@ -118,7 +118,7 @@ public class MemoryController {
             NuevaPartida.setStyle("-fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-font-weight: bold;");
             tituloApp.setText("BLOQUES NAVIDEÑOS");
             textoTituloTablero.setText("¡Feliz Navidad! Encuentra los regalos");
-            cambiarMusica("/co/edu/univalle/poe/mvc/music/fondo.mp3");
+            reproducirMusica("/co/edu/univalle/poe/mvc/music/fondo.mp3");
             iniciarNieve();
         } else {
             panelIzquierdo.setStyle("-fx-background-color: #1E293B;");
@@ -126,16 +126,18 @@ public class MemoryController {
             NuevaPartida.setStyle("-fx-background-color: #10B981; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-font-weight: bold;");
             tituloApp.setText("BLOQUES DE MEMORIA");
             textoTituloTablero.setText("¡Bienvenido al desafío de memoria!");
-            cambiarMusica("/co/edu/univalle/poe/mvc/music/normal.mp3");
+            reproducirMusica("/co/edu/univalle/poe/mvc/music/normal.mp3");
             detenerNieve();
         }
     }
 
-    private void cambiarMusica(String rutaMp3) {
+    private void reproducirMusica(String rutaMp3) {
+        // Si ya había una canción sonando, la detiene y libera memoria
         if (mediaPlayer != null) {
             mediaPlayer.stop();
             mediaPlayer.dispose();
         }
+
         URL recurso = getClass().getResource(rutaMp3);
         if (recurso != null) {
             Media media = new Media(recurso.toExternalForm());
@@ -148,20 +150,7 @@ public class MemoryController {
             mediaPlayer.play();
         }
     }
-    private void iniciarMusicaFondo() {
-        URL recurso = getClass().getResource("/co/edu/univalle/poe/mvc/music/normal.mp3");
-        if (recurso != null) {
-            Media media = new Media(recurso.toExternalForm());
-            mediaPlayer = new MediaPlayer(media);
-            mediaPlayer.volumeProperty().bind(sliderVolumen.valueProperty()); //se relaciona directamente con el volumen del slider
-            mediaPlayer.setOnEndOfMedia(() -> {// fuerza el reinicio desde el segundo 0 cada vez que termina la pista
-                mediaPlayer.seek(Duration.ZERO);
-                mediaPlayer.play();
-            });
 
-            mediaPlayer.play();
-        }
-    }
     @FXML
     protected void onHelloButtonClick() {
         welcomeText.setText("Welcome to JavaFX Application!");
