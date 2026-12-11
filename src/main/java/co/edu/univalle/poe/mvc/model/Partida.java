@@ -10,5 +10,64 @@ public class Partida implements Serializable {
     private Carta primera;
     private Carta segunda;
     private int intentos;
+    private int parejasEncontradas;
+    private EstadoTurno estadoTurno;
+
+    public Partida(Nivel nivel){
+        this.nivel = nivel;
+        tablero = new Tablero(nivel);
+        intentos = 0;
+        parejasEncontradas = 0;
+        estadoTurno = EstadoTurno.ESPERANDO_PRIMERA_CARTA;
+    }
+
+    public ResultadoJugada seleccionarCarta(int fila, int columna){
+        if (partidaTerminada()){
+            return ResultadoJugada.PARTIDA_GANADA;
+        }
+
+        Carta cartaSeleccionada = tablero.getCarta(fila, columna);
+        if(!(cartaSeleccionada.getEstadoCarta() == EstadoCarta.OCULTA)){
+            return ResultadoJugada.CARTA_REPETIDA;
+        }
+        cartaSeleccionada.setVolteada();
+
+        if(estadoTurno == EstadoTurno.ESPERANDO_PRIMERA_CARTA){
+            primera = cartaSeleccionada;
+            estadoTurno = EstadoTurno.ESPERANDO_SEGUNDA_CARTA;
+            return ResultadoJugada.CARTA_VOLTEADA;
+        }
+        segunda = cartaSeleccionada;
+        intentos++;
+
+        if(primera.getSimbolo() == segunda.getSimbolo()){
+            parejasEncontradas++;
+            limpiarCartas();
+            estadoTurno = EstadoTurno.ESPERANDO_PRIMERA_CARTA;
+            return partidaTerminada() ? ResultadoJugada.PARTIDA_GANADA
+                                        : ResultadoJugada.PAREJA_ENCONTRADA;
+        }
+
+        estadoTurno = EstadoTurno.PAUSA;
+        return ResultadoJugada.PAREJA_INCORRECTA;
+
+    }
+
+    public boolean partidaTerminada(){
+        return parejasEncontradas == nivel.getParejas();
+    }
+
+    public void finalizarPausa(){
+        if (estadoTurno != EstadoTurno.PAUSA){
+            return;
+        }
+        limpiarCartas();
+        estadoTurno = EstadoTurno.ESPERANDO_PRIMERA_CARTA;
+    }
+
+    public void limpiarCartas(){
+        primera = null;
+        segunda = null;
+    }
 
 }

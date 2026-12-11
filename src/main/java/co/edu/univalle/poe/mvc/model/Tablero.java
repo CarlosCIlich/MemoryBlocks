@@ -13,7 +13,7 @@ public class Tablero implements Serializable {
 
     private Carta[][] tableroCartas;
 
-    Tablero(Nivel nivel){
+    public Tablero(Nivel nivel){
         filas = nivel.getFilas();
         columnas = nivel.getColumnas();
         tableroCartas = new Carta[filas][columnas];
@@ -56,5 +56,9 @@ public class Tablero implements Serializable {
 
     public int getColumnas() {
         return columnas;
+    }
+
+    public Carta getCarta(int fila, int columna){
+        return tableroCartas[fila][columna];
     }
 }

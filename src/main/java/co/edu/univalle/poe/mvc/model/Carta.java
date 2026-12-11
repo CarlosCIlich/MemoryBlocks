@@ -9,7 +9,7 @@ public class Carta implements Serializable {
     private EstadoCarta estadoCarta;
     private Simbolo simbolo;
 
-    Carta(Simbolo simbolo){;
+    public Carta(Simbolo simbolo){;
         this.simbolo = simbolo;
         estadoCarta = EstadoCarta.OCULTA;
     }
