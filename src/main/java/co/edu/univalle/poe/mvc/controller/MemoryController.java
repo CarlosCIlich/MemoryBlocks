@@ -146,6 +146,7 @@ public class MemoryController {
         activateEE = !activateEE;
 
         if (activateEE) {
+            gestorImagenes.cargarRecursosNavidad();
             panelIzquierdo.setStyle("-fx-background-color: #143628;");
             panelDerecho.setStyle("-fx-background-color: #FFFDF7;");
             NuevaPartida.setStyle("-fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-font-weight: bold;");
@@ -161,6 +162,9 @@ public class MemoryController {
             textoTituloTablero.setText("¡Bienvenido al desafío de memoria!");
             reproducirMusica("/co/edu/univalle/poe/mvc/music/normal.mp3");
             detenerNieve();
+        }
+        if (partida != null && botonesTablero != null) {
+            refrescarCartas();
         }
     }
 
@@ -341,18 +345,19 @@ public class MemoryController {
 
         switch (carta.getEstadoCarta()) {
             case OCULTA -> {
-                boton.setGraphic(crearVistaImagen(gestorImagenes.getCartaOculta(), boton));
-                boton.setStyle("-fx-background-color: #4F46E5; -fx-padding: 0; "
+                boton.setGraphic(crearVistaImagen(gestorImagenes.getCartaOculta(activateEE), boton));
+                String fondoOculta = activateEE ? "#B91C1C" : "#4F46E5";
+                boton.setStyle("-fx-background-color: " + fondoOculta + "; -fx-padding: 0; "
                         + "-fx-background-radius: 10; -fx-cursor: hand;");
             }
             case VOLTEADA -> {
-                boton.setGraphic(crearVistaImagen(gestorImagenes.getImage(carta.getSimbolo()), boton));
+                boton.setGraphic(crearVistaImagen(gestorImagenes.getImage(carta.getSimbolo(), activateEE), boton));
                 boton.setStyle("-fx-background-color: #FCE7F3; -fx-padding: 4; "
                         + "-fx-border-color: #DB2777; -fx-border-width: 2; "
                         + "-fx-border-radius: 12; -fx-background-radius: 12;");
             }
             case EMPAREJADA -> {
-                boton.setGraphic(crearVistaImagen(gestorImagenes.getImage(carta.getSimbolo()), boton));
+                boton.setGraphic(crearVistaImagen(gestorImagenes.getImage(carta.getSimbolo(), activateEE), boton));
                 boton.setStyle("-fx-background-color: #D1FAE5; -fx-padding: 4; "
                         + "-fx-border-color: #10B981; -fx-border-width: 2; "
                         + "-fx-border-radius: 12; -fx-background-radius: 12;");
@@ -390,4 +395,5 @@ public class MemoryController {
             pausaActual = null;
         }
     }
+
 }

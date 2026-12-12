@@ -11,6 +11,7 @@ import java.util.Map;
 public class GestorImagenes {
 
     private static final String RUTA_SIMBOLOS = "/co/edu/univalle/poe/mvc/images/assets/animals/";
+    private static final String RUTA_SIMBOLOS_NAVIDAD = "/co/edu/univalle/poe/mvc/images/assets/christmas/";
     private static final String EXTENSION_IMAGEN = ".png";
     private static final String RUTA_CARTA_OCULTA = "/co/edu/univalle/poe/mvc/images/assets/oculta.png";
     private static final String RUTA_CARTA_NAVIDAD_OCULTA = "/co/edu/univalle/poe/mvc/images/assets/ocultachristmas.png";
@@ -19,15 +20,26 @@ public class GestorImagenes {
     private Image cartaNavidadOculta;
 
     private final Map<Simbolo, Image> cacheSimbolos = new EnumMap<>(Simbolo.class);
-    //private final Map<SimboloChristmas, Image> cacheChristmas = new EnumMap<>(SimboloChristmas.class);
+    private final Map<Simbolo, Image> cacheNavidad = new EnumMap<>(Simbolo.class);
 
     public void cargarRecursosIniciales(){
-        for (Simbolo simbolo : Simbolo.values()) {
-            String ruta = RUTA_SIMBOLOS + simbolo.name().toLowerCase(Locale.ROOT) + EXTENSION_IMAGEN;
-            cacheSimbolos.put(simbolo, cargarDesdeRecurso(ruta));
-        }
+        cargarCatalogo(RUTA_SIMBOLOS, cacheSimbolos);
         cartaOculta = cargarDesdeRecurso(RUTA_CARTA_OCULTA);
         cartaNavidadOculta = cargarDesdeRecurso(RUTA_CARTA_NAVIDAD_OCULTA);
+    }
+
+    public void cargarRecursosNavidad(){
+        if(cacheNavidad.size() == Simbolo.values().length && cartaNavidadOculta != null){
+            return;
+        }
+        cargarCatalogo(RUTA_SIMBOLOS_NAVIDAD, cacheNavidad);
+    }
+
+    private void cargarCatalogo(String rutaBase, Map<Simbolo, Image> destino) {
+        for (Simbolo simbolo : Simbolo.values()) {
+            String ruta = rutaBase + simbolo.name().toLowerCase(Locale.ROOT) + EXTENSION_IMAGEN;
+            destino.put(simbolo, cargarDesdeRecurso(ruta));
+        }
     }
 
     private Image cargarDesdeRecurso(String ruta){
@@ -41,26 +53,23 @@ public class GestorImagenes {
         }
     }
 
-    public Image getImage(Simbolo simbolo){
-        Image imagen = cacheSimbolos.get(simbolo);
-        if (imagen == null){
-            throw new IllegalStateException("Imagenes principales no cargadas para: " + simbolo);
+    public Image getImage(Simbolo simbolo, boolean modoNavidad) {
+        Map<Simbolo, Image> cache = modoNavidad ? cacheNavidad : cacheSimbolos;
+        Image imagen = cache.get(simbolo);
+        if (imagen == null) {
+            throw new IllegalStateException("Imagen no cargada para: " + simbolo
+                    + (modoNavidad ? " (modo Navidad)" : " (modo normal)"));
         }
         return imagen;
     }
 
-    public Image getCartaOculta(){
+    public Image getCartaOculta(boolean modoNavidad) {
+    Image imagen = modoNavidad ? cartaNavidadOculta : cartaOculta;
         if (cartaOculta == null) {
             throw new IllegalStateException("La imagen de carta oculta no ha sido cargada.");
         }
-        return cartaOculta;
+        return imagen;
     }
 
-    public Image getCartaNavidadOculta(){
-        if (cartaNavidadOculta == null) {
-            throw new IllegalStateException("La imagen de carta oculta no ha sido cargada.");
-        }
-        return cartaNavidadOculta;
-    }
 
 }
