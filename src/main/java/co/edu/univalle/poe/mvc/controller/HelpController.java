@@ -12,7 +12,7 @@ public class HelpController {
     @FXML private Label lblTituloAyuda;
     @FXML private Button btnCerrarAyuda;
 
-    // Método opcional por si abres la ayuda mientras está activo el Modo Navidad
+    // Metodo opcional por si abres la ayuda mientras está activo el Modo Navidad
     public void aplicarModoNavidad(boolean navidad) {
         if (navidad) {
             headerAyuda.setStyle("-fx-background-color: #143628;");

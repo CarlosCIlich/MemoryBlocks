@@ -54,7 +54,7 @@
             </VBox>
 
             <VBox spacing="10.0">
-                <Button fx:id="NuevaPartida" maxWidth="200" prefHeight="40" style="-fx-background-color: #10B981; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-cursor: hand;" text="Nueva partida">
+                <Button fx:id="NuevaPartida" maxWidth="200" prefHeight="40" style="-fx-background-color: #10B981; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-cursor: hand;" text="Nueva partida" onAction="#onNuevaPartida">
                     <font>
                         <Font name="System Bold" size="14.0" />
                     </font>

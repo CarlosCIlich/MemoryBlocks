@@ -1,6 +1,8 @@
 package co.edu.univalle.poe.mvc.controller;
 
+import co.edu.univalle.poe.mvc.model.*;
 import javafx.animation.FadeTransition;
+import javafx.animation.PauseTransition;
 import javafx.animation.TranslateTransition;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -12,6 +14,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.image.Image;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
@@ -22,20 +25,17 @@ import javafx.animation.AnimationTimer;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.image.ImageView;
+import java.io.InputStream;
+import java.util.*;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Random;
 
 import java.net.URL;
 
 public class MemoryController {
     @FXML
     private Pane capaNieve;
-    @FXML
-    private Label welcomeText;
     @FXML
     private Slider sliderVolumen;
     @FXML
@@ -48,6 +48,18 @@ public class MemoryController {
     private Button NuevaPartida;
     @FXML
     private Label textoTituloTablero;
+    @FXML
+    private Label textNivelActual;
+    @FXML
+    private Label textIntentos;
+    @FXML
+    private Label textParejas;
+    @FXML
+    private Label textoMensajeTurno;
+    @FXML
+    private ComboBox<String> DificultadNivel;
+    @FXML
+    private GridPane gridTablero;
 
     private AnimationTimer animacionNieve;
     private final List<Label> copos = new ArrayList<>();
@@ -55,9 +67,15 @@ public class MemoryController {
     private MediaPlayer mediaPlayer;
     private boolean activateEE = false;
     private int clicsEasterEgg = 0;
+    private Partida partida;
+    private Button[][] botonesTablero;
+    private PauseTransition pausaActual;
+
+    private GestorImagenes gestorImagenes = new GestorImagenes();
 
     @FXML
     public void initialize() {
+        gestorImagenes.cargarRecursosIniciales();
         reproducirMusica("/co/edu/univalle/poe/mvc/music/normal.mp3");
         EasterEgg();
 
@@ -178,7 +196,153 @@ public class MemoryController {
     }
 
     @FXML
-    protected void onHelloButtonClick() {
-        welcomeText.setText("Welcome to JavaFX Application!");
+    private void onNuevaPartida() {
+        Nivel nivelSeleccionado = obtenerNivel();
+        partida = new Partida(nivelSeleccionado);
+        construirTablero();
+        actualizarUI("Selecciona la primera carta.");
+    }
+
+    private Nivel obtenerNivel() {
+        String seleccion = DificultadNivel.getValue();
+        return switch (seleccion) {
+            case "Intermedio" -> Nivel.INTERMEDIO;
+            case "Avanzado" -> Nivel.AVANZADO;
+            default -> Nivel.FACIL;
+        };
+    }
+
+    private void construirTablero() {
+        Tablero tablero = partida.getTablero();
+        int filas = tablero.getFilas();
+        int columnas = tablero.getColumnas();
+        double botonSize = (columnas == 6) ? 74.0 : 88.0;
+
+        gridTablero.getChildren().clear();
+        botonesTablero = new Button[filas][columnas];
+
+        //Creamos cada boton para representar cada carta en el tablero
+        for (int f = 0; f < filas; f++) {
+            for (int c = 0; c < columnas; c++) {
+                Button boton = crearBoton(f, c, botonSize);
+
+                botonesTablero[f][c] = boton;
+                gridTablero.add(boton, c, f);
+            }
+        }
+
+        gridTablero.setManaged(true);
+        gridTablero.setVisible(true);
+        refrescarCartas();
+    }
+
+    private Button crearBoton(int fila, int columna, double size) {
+        Button boton = new Button();
+        boton.setPrefSize(size, size);
+        boton.setMinSize(size, size);
+
+        boton.setOnAction(e -> onSeleccionarCarta(fila, columna));
+
+        return boton;
+    }
+
+    private void onSeleccionarCarta(int fila, int columna) {
+        if (partida == null) {
+            return;
+        }
+
+        ResultadoJugada resultado = partida.seleccionarCarta(fila, columna);
+        if (resultado == ResultadoJugada.CARTA_REPETIDA) {
+            return;
+        }
+
+        switch (resultado) {
+            case CARTA_VOLTEADA -> actualizarUI("Selecciona la segunda carta.");
+            case PAREJA_ENCONTRADA -> actualizarUI("¡Pareja encontrada! Selecciona el siguiente bloque.");
+            case PAREJA_INCORRECTA -> {
+                actualizarUI("Las cartas no coinciden. Intentalo de nuevo!");
+                iniciarPausa();
+            }
+            case PARTIDA_GANADA -> {
+                actualizarUI("Completaste todas las parejas en " + partida.getIntentos() + " intentos!");
+
+            }
+            default -> {}
+        }
+    }
+
+    private void actualizarUI(String mensaje) {
+        textNivelActual.setText("Nivel: " + partida.getNivel().getNombre());
+        textIntentos.setText("Intentos: " + partida.getIntentos());
+        textParejas.setText("Parejas: " + partida.getParejasEncontradas() + " de " +
+                partida.getTotalParejas());
+        textoMensajeTurno.setText(mensaje);
+
+        refrescarCartas();
+    }
+
+    private ImageView crearVistaImagen(Image imagen, Button boton) {
+        ImageView vista = new ImageView(imagen);
+        double imagenSize = boton.getPrefWidth() - 20.0;
+        vista.setFitWidth(imagenSize);
+        vista.setFitHeight(imagenSize);
+        vista.setPreserveRatio(true);
+        vista.setSmooth(true);
+        return vista;
+    }
+
+    public void aplicarEstiloCarta(Button boton, Carta carta) {
+        boton.setText(null);
+
+        switch (carta.getEstadoCarta()) {
+            case OCULTA -> {
+                boton.setGraphic(crearVistaImagen(gestorImagenes.getCartaOculta(), boton));
+                boton.setStyle("-fx-background-color: #4F46E5; -fx-padding: 0; "
+                        + "-fx-background-radius: 10; -fx-cursor: hand;");
+            }
+            case VOLTEADA -> {
+                boton.setGraphic(crearVistaImagen(gestorImagenes.getImage(carta.getSimbolo()), boton));
+                boton.setStyle("-fx-background-color: #FCE7F3; -fx-padding: 4; "
+                        + "-fx-border-color: #DB2777; -fx-border-width: 2; "
+                        + "-fx-border-radius: 12; -fx-background-radius: 12;");
+            }
+            case EMPAREJADA -> {
+                boton.setGraphic(crearVistaImagen(gestorImagenes.getImage(carta.getSimbolo()), boton));
+                boton.setStyle("-fx-background-color: #D1FAE5; -fx-padding: 4; "
+                        + "-fx-border-color: #10B981; -fx-border-width: 2; "
+                        + "-fx-border-radius: 12; -fx-background-radius: 12;");
+            }
+
+        }
+    }
+
+    private void refrescarCartas() {
+        Tablero tablero = partida.getTablero();
+        for (int f = 0; f < tablero.getFilas(); f++) {
+            for (int c = 0; c < tablero.getColumnas(); c++) {
+                aplicarEstiloCarta(botonesTablero[f][c], tablero.getCarta(f, c));
+            }
+        }
+    }
+
+    private void iniciarPausa(){
+        detenerPausaActiva();
+        pausaActual = new PauseTransition(Duration.seconds(1));
+        pausaActual.setOnFinished( event -> {
+            if(partida != null) {
+                partida.finalizarPausa();
+                actualizarUI("Selecciona el primer bloque.");
+            }
+                }
+
+        );
+        pausaActual.play();
+    }
+
+    private void detenerPausaActiva(){
+        if (pausaActual != null){
+            pausaActual.stop();
+            pausaActual = null;
+        }
     }
 }

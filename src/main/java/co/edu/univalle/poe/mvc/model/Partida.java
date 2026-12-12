@@ -22,8 +22,8 @@ public class Partida implements Serializable {
     }
 
     public ResultadoJugada seleccionarCarta(int fila, int columna){
-        if (partidaTerminada()){
-            return ResultadoJugada.PARTIDA_GANADA;
+        if (partidaTerminada() || estadoTurno == EstadoTurno.PAUSA){
+            return ResultadoJugada.JUGADA_IGNORADA;
         }
 
         Carta cartaSeleccionada = tablero.getCarta(fila, columna);
@@ -61,6 +61,14 @@ public class Partida implements Serializable {
         if (estadoTurno != EstadoTurno.PAUSA){
             return;
         }
+
+        if (primera != null) {
+            primera.setOculta();
+        }
+        if (segunda != null) {
+            segunda.setOculta();
+        }
+
         limpiarCartas();
         estadoTurno = EstadoTurno.ESPERANDO_PRIMERA_CARTA;
     }
@@ -70,4 +78,23 @@ public class Partida implements Serializable {
         segunda = null;
     }
 
+    public Nivel getNivel() {
+        return nivel;
+    }
+
+    public Tablero getTablero() {
+        return tablero;
+    }
+
+    public int getIntentos() {
+        return intentos;
+    }
+
+    public int getParejasEncontradas() {
+        return parejasEncontradas;
+    }
+
+    public int getTotalParejas(){
+        return nivel.getParejas();
+    }
 }
