@@ -7,7 +7,7 @@ import java.util.List;
 
 public class Tablero implements Serializable {
 
-    private static final long SerialVersionUID = 1l;
+    private static final long serialVersionUID = 1l;
     private int filas;
     private int columnas;
 

@@ -60,6 +60,10 @@ public class MemoryController {
     private ComboBox<String> DificultadNivel;
     @FXML
     private GridPane gridTablero;
+    @FXML
+    private Button GuardarPartida;
+    @FXML
+    private Button ContinuarPartida;
 
     private AnimationTimer animacionNieve;
     private final List<Label> copos = new ArrayList<>();
@@ -70,6 +74,7 @@ public class MemoryController {
     private Partida partida;
     private Button[][] botonesTablero;
     private PauseTransition pausaActual;
+    private GuardarSerializable guardar = new GuardarSerializable();
 
     private GestorImagenes gestorImagenes = new GestorImagenes();
 
@@ -78,7 +83,8 @@ public class MemoryController {
         gestorImagenes.cargarRecursosIniciales();
         reproducirMusica("/co/edu/univalle/poe/mvc/music/normal.mp3");
         EasterEgg();
-
+        GuardarPartida.setDisable(true);
+        ContinuarPartida.setDisable(!guardar.existePartidaGuardada());
     }
 
     private void iniciarNieve() {
@@ -197,10 +203,47 @@ public class MemoryController {
 
     @FXML
     private void onNuevaPartida() {
+        detenerPausaActiva();
         Nivel nivelSeleccionado = obtenerNivel();
         partida = new Partida(nivelSeleccionado);
         construirTablero();
         actualizarUI("Selecciona la primera carta.");
+    }
+
+    @FXML
+    private void onGuardarPartida(){
+        if(partida == null || !partida.sePuedeGuardar()){
+            textoMensajeTurno.setText("Solo puedes guardar al inicio del turno y con la partida en curso.");
+            return;
+        }
+        try{
+            guardar.serializarObjeto(partida);
+            ContinuarPartida.setDisable(false);
+            textoMensajeTurno.setText("Partida Guardada Correctamente!");
+
+        } catch (RuntimeException e) {
+            textoMensajeTurno.setText("La partida no se pudo guardar.");
+        }
+    }
+
+    @FXML
+    private void onCargarPartida(){
+        try{
+            Optional<Partida> partidaOp = guardar.deserializarObjeto(Partida.class);
+            if (partidaOp.isEmpty()){
+                ContinuarPartida.setDisable(true);
+                textoMensajeTurno.setText("No hay ninguna partida guardada.");
+                return;
+            }
+            detenerPausaActiva();
+            partida = partidaOp.get();
+            DificultadNivel.setValue(partida.getNivel().getNombre());
+            construirTablero();
+            actualizarUI("Partida recuperada. Selecciona la primera carta.");
+
+        } catch (RuntimeException e) {
+            actualizarUI("Error al cargar la partida.");
+        }
     }
 
     private Nivel obtenerNivel() {
@@ -278,6 +321,8 @@ public class MemoryController {
                 partida.getTotalParejas());
         textoMensajeTurno.setText(mensaje);
 
+        GuardarPartida.setDisable(!partida.sePuedeGuardar());
+        ContinuarPartida.setDisable(!guardar.existePartidaGuardada());
         refrescarCartas();
     }
 

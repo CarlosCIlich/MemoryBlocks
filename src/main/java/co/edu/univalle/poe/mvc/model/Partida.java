@@ -4,7 +4,7 @@ import java.io.Serializable;
 
 public class Partida implements Serializable {
 
-    private static final long SerialVersionUID = 1l;
+    private static final long serialVersionUID = 1l;
     private Nivel nivel;
     private Tablero tablero;
     private Carta primera;
@@ -41,6 +41,8 @@ public class Partida implements Serializable {
         intentos++;
 
         if(primera.getSimbolo() == segunda.getSimbolo()){
+            primera.setEmparejada();
+            segunda.setEmparejada();
             parejasEncontradas++;
             limpiarCartas();
             estadoTurno = EstadoTurno.ESPERANDO_PRIMERA_CARTA;
@@ -52,6 +54,7 @@ public class Partida implements Serializable {
         return ResultadoJugada.PAREJA_INCORRECTA;
 
     }
+
 
     public boolean partidaTerminada(){
         return parejasEncontradas == nivel.getParejas();
@@ -76,6 +79,10 @@ public class Partida implements Serializable {
     public void limpiarCartas(){
         primera = null;
         segunda = null;
+    }
+
+    public boolean sePuedeGuardar(){
+        return !partidaTerminada() && estadoTurno == EstadoTurno.ESPERANDO_PRIMERA_CARTA;
     }
 
     public Nivel getNivel() {

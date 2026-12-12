@@ -60,13 +60,13 @@
                     </font>
                 </Button>
 
-                <Button fx:id="GuardarPartida" disable="true" maxWidth="200" prefHeight="38" style="-fx-background-color: #3B82F6; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-cursor: hand;" text="Guardar partida">
+                <Button fx:id="GuardarPartida" disable="true" maxWidth="200" prefHeight="38" style="-fx-background-color: #3B82F6; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-cursor: hand;" text="Guardar partida" onAction="#onGuardarPartida">
                     <font>
                         <Font name="System Bold" size="13.0" />
                     </font>
                 </Button>
 
-                <Button fx:id="ContinuarPartida" maxWidth="200" prefHeight="38" style="-fx-background-color: #334155; -fx-text-fill: #E2E8F0; -fx-border-color: #475569; -fx-border-radius: 8; -fx-background-radius: 8; -fx-cursor: hand;" text="Continuar partida">
+                <Button fx:id="ContinuarPartida" maxWidth="200" prefHeight="38" style="-fx-background-color: #334155; -fx-text-fill: #E2E8F0; -fx-border-color: #475569; -fx-border-radius: 8; -fx-background-radius: 8; -fx-cursor: hand;" text="Continuar partida" onAction="#onCargarPartida">
                     <font>
                         <Font name="System Bold" size="13.0" />
                     </font>
