@@ -104,4 +104,15 @@ public class Partida implements Serializable {
     public int getTotalParejas(){
         return nivel.getParejas();
     }
+
+    public boolean esEstadoGuardadoValido() {
+        if (nivel == null || tablero == null) {
+            return false;
+        }
+        if (estadoTurno != EstadoTurno.ESPERANDO_PRIMERA_CARTA ||
+        primera != null || segunda != null){
+            return false;
+        }
+        return tablero.tieneGuardadoValido(nivel, parejasEncontradas);
+    }
 }

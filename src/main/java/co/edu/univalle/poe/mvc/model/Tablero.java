@@ -61,4 +61,33 @@ public class Tablero implements Serializable {
     public Carta getCarta(int fila, int columna){
         return tableroCartas[fila][columna];
     }
+
+    public boolean tieneGuardadoValido(Nivel nivel, int parejasEncontradas){
+        if (nivel == null || filas != nivel.getFilas() || columnas != nivel.getColumnas()) {
+            return false;
+        }
+        if (tableroCartas == null || tableroCartas.length != filas) {
+            return false;
+        }
+
+        int cartasEmparejadas = 0;
+        for(int f = 0; f < filas; f++){
+            if(tableroCartas[f] == null || tableroCartas[f].length != columnas){
+                return false;
+            }
+            for (int c = 0; c < columnas; c++){
+                Carta carta = tableroCartas[f][c];
+                if(carta == null || carta.getSimbolo() == null || carta.getEstadoCarta() == null){
+                    return false;
+                }
+                if (carta.getEstadoCarta() == EstadoCarta.VOLTEADA){
+                    return false;
+                }
+                if (carta.getEstadoCarta() == EstadoCarta.EMPAREJADA){
+                    cartasEmparejadas++;
+                }
+            }
+        }
+        return cartasEmparejadas == parejasEncontradas*2;
+    }
 }

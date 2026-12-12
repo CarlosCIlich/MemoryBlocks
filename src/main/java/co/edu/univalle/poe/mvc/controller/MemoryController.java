@@ -242,15 +242,24 @@ public class MemoryController {
             if (!confirmado){
                 return;
             }
-
+            Partida partidaCargada = partidaOp.get();
+            if(!partidaCargada.esEstadoGuardadoValido()){
+                mostrarAlerta(Alert.AlertType.ERROR,
+                        "Error al cargar",
+                        "El archivo guardado está dañado o no es válido.");
+                return;
+            }
             detenerPausaActiva();
-            partida = partidaOp.get();
+            partida = partidaCargada;
             DificultadNivel.setValue(partida.getNivel().getNombre());
             construirTablero();
             actualizarUI("Partida recuperada. Selecciona la primera carta.");
 
         } catch (RuntimeException e) {
-            actualizarUI("Error al cargar la partida.");
+            mostrarAlerta(
+                    Alert.AlertType.ERROR,
+                    "Error al cargar",
+                    "No se pudo leer el archivo de partida guardada. Puedes iniciar una nueva partida.");
         }
     }
 
@@ -413,6 +422,14 @@ public class MemoryController {
 
         Optional<ButtonType> respuesta = alerta.showAndWait();
         return respuesta.isPresent() && respuesta.get() == botonSi;
+    }
+
+    public void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje){
+        Alert alerta = new Alert(tipo);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
     }
 
 }
