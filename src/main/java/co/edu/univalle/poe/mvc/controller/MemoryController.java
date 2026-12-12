@@ -9,10 +9,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.Slider;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
@@ -239,6 +236,13 @@ public class MemoryController {
                 textoMensajeTurno.setText("No hay ninguna partida guardada.");
                 return;
             }
+
+            boolean confirmado = confirmarAccion("Cargar partida",
+                    "¿Estás seguro de que quieres cargar tu última partida?");
+            if (!confirmado){
+                return;
+            }
+
             detenerPausaActiva();
             partida = partidaOp.get();
             DificultadNivel.setValue(partida.getNivel().getNombre());
@@ -340,7 +344,7 @@ public class MemoryController {
         return vista;
     }
 
-    public void aplicarEstiloCarta(Button boton, Carta carta) {
+    private void aplicarEstiloCarta(Button boton, Carta carta) {
         boton.setText(null);
 
         switch (carta.getEstadoCarta()) {
@@ -394,6 +398,21 @@ public class MemoryController {
             pausaActual.stop();
             pausaActual = null;
         }
+    }
+
+    private boolean confirmarAccion(String titulo, String mensaje){
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+
+        alerta.initOwner(ContinuarPartida.getScene().getWindow());
+        ButtonType botonSi = new ButtonType("Si", ButtonBar.ButtonData.YES);
+        ButtonType botonNo = new ButtonType("No", ButtonBar.ButtonData.CANCEL_CLOSE);
+        alerta.getButtonTypes().setAll(botonSi, botonNo);
+
+        Optional<ButtonType> respuesta = alerta.showAndWait();
+        return respuesta.isPresent() && respuesta.get() == botonSi;
     }
 
 }
