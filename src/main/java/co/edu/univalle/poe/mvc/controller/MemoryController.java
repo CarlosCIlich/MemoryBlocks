@@ -26,6 +26,13 @@ import java.io.IOException;
 
 import java.net.URL;
 
+/**
+ * Controlador principal del juego Bloques de Memoria bajo el patron MVC.
+ * Coordina la vista JavaFX con el modelo de la partida, administrando la
+ * creacion dinamica del tablero, los eventos de usuario, las animaciones,
+ * la reproduccion de musica, el modo navideño (Easter Egg), las alertas
+ * de confirmacion y la persistencia de partidas serializadas.
+ */
 public class MemoryController {
     @FXML
     private Pane capaNieve;
@@ -70,6 +77,13 @@ public class MemoryController {
     private GuardarSerializable guardar = new GuardarSerializable();
     private GestorImagenes gestorImagenes = new GestorImagenes();
 
+    /**
+     * Metodo de inicializacion invocado automaticamente por JavaFX al cargar
+     * la vista principal.
+     * Carga los recursos graficos iniciales, inicia la musica de fondo,
+     * configura el reconocimiento del Easter Egg y establece el estado
+     * inicial de los controles de guardado y recuperacion.
+     */
     @FXML
     public void initialize() {
         gestorImagenes.cargarRecursosIniciales();
@@ -79,6 +93,11 @@ public class MemoryController {
         ContinuarPartida.setDisable(!guardar.existePartidaGuardada());
     }
 
+    /**
+     * Aplica una animacion breve de escala horizontal sobre el boton de una
+     * carta para simular el efecto visual de volteo.
+     * @param boton boton del tablero sobre el cual se reproduce la animacion.
+     */
     private void animarCarta(Button boton) {
         ScaleTransition animacioncarta = new ScaleTransition(Duration.millis(120), boton);
         animacioncarta.setFromX(1.0);
@@ -88,6 +107,12 @@ public class MemoryController {
         animacioncarta.play();
     }
 
+    /**
+     * Limpia cualquier efecto de nieve previo y genera los copos animados
+     * sobre la capa superior de la interfaz.
+     * Asigna posicion inicial aleatoria, color segun el panel de fondo y
+     * transiciones indefinidas de caida y desvanecimiento para cada copo.
+     */
     private void iniciarNieve() {
         detenerNieve();
         int cantidadCopos = 26;
@@ -127,12 +152,21 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Elimina los nodos de copos de nieve presentes en la capa visual
+     * {@code capaNieve} cuando esta se encuentra inicializada.
+     */
     private void detenerNieve() {
         if (capaNieve != null) {
             capaNieve.getChildren().clear(); // borra todos los copos
         }
     }
 
+    /**
+     * Configura el evento de clic sobre el titulo de la aplicacion para
+     * contabilizar cinco pulsaciones consecutivas y disparar el cambio de
+     * estado del Easter Egg.
+     */
     private void EasterEgg() { //easteregg de los 5 clicks
         tituloApp.setOnMouseClicked(event -> {
             clicsEasterEgg++;
@@ -143,6 +177,12 @@ public class MemoryController {
         });
     }
 
+    /**
+     * Alterna entre la tematica estandar y el modo navideño del Easter Egg.
+     * Carga los recursos graficos navideños al activarse, actualiza colores,
+     * textos, pista musical y animacion de nieve, y refresca el tablero si
+     * existe una partida en curso.
+     */
     private void alternarEE() {
         activateEE = !activateEE;
 
@@ -169,6 +209,12 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Detiene y libera la pista de audio en reproduccion, carga el archivo
+     * MP3 indicado desde los recursos del proyecto, enlaza su volumen al
+     * deslizador de la vista y lo reproduce en bucle continuo.
+     * @param rutaMp3 ruta relativa del archivo de audio dentro de resources.
+     */
     private void reproducirMusica(String rutaMp3) {
         // Si ya había una canción sonando, la detiene y libera memoria
         if (mediaPlayer != null) {
@@ -188,6 +234,11 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Manejador de evento del boton de ayuda.
+     * Carga la vista {@code help-view.fxml} y la despliega en una ventana
+     * secundaria fija con el icono de la aplicacion.
+     */
     @FXML
     private void onMostrarAyuda() {
         try {
@@ -205,6 +256,12 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Manejador de evento para iniciar una nueva partida.
+     * Cancela cualquier pausa activa, crea una nueva instancia de
+     * {@link Partida} con el nivel seleccionado, construye el tablero y
+     * restablece los mensajes de la interfaz.
+     */
     @FXML
     private void onNuevaPartida() {
         detenerPausaActiva();
@@ -215,6 +272,12 @@ public class MemoryController {
         actualizarUI("Selecciona la primera carta.");
     }
 
+    /**
+     * Manejador de evento para guardar el progreso de la partida actual.
+     * Verifica que la partida este en curso y en un turno guardable,
+     * serializa el objeto en disco, habilita el boton de continuar e
+     * informa el resultado en el mensaje de turno.
+     */
     @FXML
     private void onGuardarPartida(){
         if(partida == null || !partida.sePuedeGuardar()){
@@ -231,6 +294,12 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Manejador de evento para recuperar la ultima partida guardada.
+     * Deserializa el archivo almacenado, solicita confirmacion al usuario,
+     * valida que el estado cargado sea consistente y reconstruye el tablero,
+     * mostrando una alerta de error si el archivo esta dañado o ilegible.
+     */
     @FXML
     private void onCargarPartida(){
         try{
@@ -267,6 +336,11 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Obtiene la dificultad seleccionada en el selector de la vista y la
+     * convierte al valor correspondiente del enum {@link Nivel}.
+     * @return nivel de dificultad seleccionado, o {@link Nivel#FACIL} por defecto.
+     */
     private Nivel obtenerNivel() {
         String seleccion = DificultadNivel.getValue();
         return switch (seleccion) {
@@ -276,6 +350,11 @@ public class MemoryController {
         };
     }
 
+    /**
+     * Construye dinamicamente la cuadricula de botones en {@code gridTablero}
+     * segun las dimensiones del tablero de la partida actual, ajusta el
+     * tamaño de las cartas y renderiza su estado inicial.
+     */
     private void construirTablero() {
         Tablero tablero = partida.getTablero();
         int filas = tablero.getFilas();
@@ -300,6 +379,15 @@ public class MemoryController {
         refrescarCartas();
     }
 
+    /**
+     * Crea un boton individual para representar una carta en una posicion
+     * especifica del tablero, fijando sus dimensiones y asociando el evento
+     * de seleccion.
+     * @param fila indice de fila de la carta en el tablero.
+     * @param columna indice de columna de la carta en el tablero.
+     * @param size ancho y alto preferido del boton en pixeles.
+     * @return boton configurado listo para insertarse en la cuadricula.
+     */
     private Button crearBoton(int fila, int columna, double size) {
         Button boton = new Button();
         boton.setPrefSize(size, size);
@@ -310,6 +398,14 @@ public class MemoryController {
         return boton;
     }
 
+    /**
+     * Procesa la seleccion de una carta por parte del jugador.
+     * Delega la validacion al modelo, ejecuta la animacion de volteo y
+     * actualiza la interfaz, inicia la pausa en caso de fallo o muestra el
+     * mensaje de victoria al completar todas las parejas.
+     * @param fila indice de fila de la carta seleccionada.
+     * @param columna indice de columna de la carta seleccionada.
+     */
     private void onSeleccionarCarta(int fila, int columna) {
         if (partida == null || pausaActual != null) {
             return;
@@ -336,6 +432,12 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Actualiza los indicadores de estado de la interfaz (nivel, intentos,
+     * parejas encontradas y mensaje de turno), ajusta la disponibilidad de
+     * los botones de guardado y recuperacion y refresca las cartas visibles.
+     * @param mensaje texto informativo que se mostrara en el indicador de turno.
+     */
     private void actualizarUI(String mensaje) {
         textNivelActual.setText("Nivel: " + partida.getNivel().getNombre());
         textIntentos.setText("Intentos: " + partida.getIntentos());
@@ -348,6 +450,13 @@ public class MemoryController {
         refrescarCartas();
     }
 
+    /**
+     * Crea una vista de imagen escalada proporcionalmente con suavizado
+     * para adaptarse al tamaño interior de un boton de carta.
+     * @param imagen recurso grafico que se mostrara dentro de la carta.
+     * @param boton boton contenedor usado como referencia para calcular el tamaño.
+     * @return nodo {@link ImageView} configurado para asignarse como grafico del boton.
+     */
     private ImageView crearVistaImagen(Image imagen, Button boton) {
         ImageView vista = new ImageView(imagen);
         double imagenSize = boton.getPrefWidth() - 20.0;
@@ -358,6 +467,13 @@ public class MemoryController {
         return vista;
     }
 
+    /**
+     * Aplica la imagen y el estilo visual correspondiente a un boton segun
+     * el estado actual de su carta ({@code OCULTA}, {@code VOLTEADA} o
+     * {@code EMPAREJADA}) y si el modo navideño se encuentra activo.
+     * @param boton boton de la vista que representa la carta.
+     * @param carta instancia del modelo cuyo estado y simbolo determinan el estilo.
+     */
     private void aplicarEstiloCarta(Button boton, Carta carta) {
         boton.setText(null);
 
@@ -384,6 +500,10 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Recorre todas las celdas del tablero actual y sincroniza la apariencia
+     * de cada boton con el estado actualizado de su carta en el modelo.
+     */
     private void refrescarCartas() {
         Tablero tablero = partida.getTablero();
         for (int f = 0; f < tablero.getFilas(); f++) {
@@ -393,6 +513,11 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Inicia una pausa temporal de un segundo tras una jugada incorrecta
+     * para impedir nuevas selecciones mientras las cartas permanecen
+     * visibles, ocultandolas automaticamente al concluir el temporizador.
+     */
     private void iniciarPausa(){
         detenerPausaActiva();
         pausaActual = new PauseTransition(Duration.seconds(1));
@@ -408,6 +533,10 @@ public class MemoryController {
         pausaActual.play();
     }
 
+    /**
+     * Detiene y libera la transicion de pausa en ejecucion si existe alguna
+     * activa en ese momento.
+     */
     private void detenerPausaActiva(){
         if (pausaActual != null){
             pausaActual.stop();
@@ -415,6 +544,13 @@ public class MemoryController {
         }
     }
 
+    /**
+     * Muestra un cuadro de dialogo modal de confirmacion con las opciones
+     * "Si" y "No" vinculado a la ventana principal de la aplicacion.
+     * @param titulo titulo de la ventana de confirmacion.
+     * @param mensaje pregunta o descripcion mostrada al usuario.
+     * @return {@code true} si el usuario selecciona "Si"; {@code false} en caso contrario.
+     */
     private boolean confirmarAccion(String titulo, String mensaje){
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
         alerta.setTitle(titulo);
@@ -430,6 +566,13 @@ public class MemoryController {
         return respuesta.isPresent() && respuesta.get() == botonSi;
     }
 
+    /**
+     * Despliega un cuadro de dialogo de alerta modal sin encabezado para
+     * notificar mensajes informativos, advertencias o errores al usuario.
+     * @param tipo categoria de la alerta de JavaFX a mostrar.
+     * @param titulo titulo de la ventana de alerta.
+     * @param mensaje contenido textual que se presentara al usuario.
+     */
     public void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje){
         Alert alerta = new Alert(tipo);
         alerta.setTitle(titulo);

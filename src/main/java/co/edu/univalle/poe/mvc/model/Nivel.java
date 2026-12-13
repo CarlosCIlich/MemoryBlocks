@@ -1,5 +1,10 @@
 package co.edu.univalle.poe.mvc.model;
 
+/**
+ * Enumeracion que representa los niveles de dificultad disponibles en el juego.
+ * Cada nivel establece las dimensiones del tablero y determina la cantidad
+ * de parejas que el jugador debe encontrar.
+ */
 public enum Nivel {
 
     FACIL("Fácil", 2, 4),
