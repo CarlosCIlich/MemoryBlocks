@@ -315,7 +315,7 @@ public class MemoryController {
         }
 
         ResultadoJugada resultado = partida.seleccionarCarta(fila, columna);
-        if (resultado == ResultadoJugada.CARTA_REPETIDA) {
+        if (resultado == ResultadoJugada.CARTA_REPETIDA || resultado == ResultadoJugada.JUGADA_IGNORADA) {
             return;
         }
         animarCarta(botonesTablero[fila][columna]);
