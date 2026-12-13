@@ -23,7 +23,7 @@ public class Carta implements Serializable {
     }
 
     public void setVolteada(){
-        estadoCarta = EstadoCarta.EMPAREJADA;
+        estadoCarta = EstadoCarta.VOLTEADA;
     }
 
     public void setOculta(){
