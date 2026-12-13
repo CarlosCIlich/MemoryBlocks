@@ -211,6 +211,7 @@ public class MemoryController {
         Nivel nivelSeleccionado = obtenerNivel();
         partida = new Partida(nivelSeleccionado);
         construirTablero();
+        textoTituloTablero.setText("¡Bienvenido al desafío de memoria!");
         actualizarUI("Selecciona la primera carta.");
     }
 
@@ -328,6 +329,7 @@ public class MemoryController {
             }
             case PARTIDA_GANADA -> {
                 actualizarUI("Completaste todas las parejas en " + partida.getIntentos() + " intentos!");
+                textoTituloTablero.setText("¡Victoria!");
 
             }
             default -> {}
@@ -398,7 +400,7 @@ public class MemoryController {
             pausaActual = null;
             if(partida != null) {
                 partida.finalizarPausa();
-                actualizarUI("Selecciona el primer bloque.");
+                actualizarUI("Selecciona la primera carta.");
             }
                 }
 
