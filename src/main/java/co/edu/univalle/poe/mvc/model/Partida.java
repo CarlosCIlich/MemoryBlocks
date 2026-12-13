@@ -57,7 +57,7 @@ public class Partida implements Serializable {
 
 
     public boolean partidaTerminada(){
-        return parejasEncontradas == nivel.getParejas();
+        return parejasEncontradas >= nivel.getParejas();
     }
 
     public void finalizarPausa(){
@@ -111,6 +111,12 @@ public class Partida implements Serializable {
         }
         if (estadoTurno != EstadoTurno.ESPERANDO_PRIMERA_CARTA ||
         primera != null || segunda != null){
+            return false;
+        }
+        if (parejasEncontradas < 0 || partidaTerminada()) {
+            return false;
+        }
+        if (intentos < 0 || intentos < parejasEncontradas) {
             return false;
         }
         return tablero.tieneGuardadoValido(nivel, parejasEncontradas);

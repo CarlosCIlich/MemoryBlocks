@@ -65,7 +65,7 @@ public class GestorImagenes {
 
     public Image getCartaOculta(boolean modoNavidad) {
     Image imagen = modoNavidad ? cartaNavidadOculta : cartaOculta;
-        if (cartaOculta == null) {
+        if (imagen == null) {
             throw new IllegalStateException("La imagen de carta oculta no ha sido cargada.");
         }
         return imagen;
