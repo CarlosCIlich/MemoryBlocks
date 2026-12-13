@@ -4,7 +4,7 @@ import co.edu.univalle.poe.mvc.model.*;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.animation.TranslateTransition;
-import javafx.collections.FXCollections;
+import javafx.animation.ScaleTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -74,6 +74,15 @@ public class MemoryController {
     private GuardarSerializable guardar = new GuardarSerializable();
 
     private GestorImagenes gestorImagenes = new GestorImagenes();
+
+    private void animarCarta(Button boton) {
+        ScaleTransition animacioncarta = new ScaleTransition(Duration.millis(120), boton);
+        animacioncarta.setFromX(1.0);
+        animacioncarta.setToX(0.0); // se aplasta horizontalmente como girando
+        animacioncarta.setAutoReverse(true);
+        animacioncarta.setCycleCount(2); // vuelve a abrirse al tamaño normal
+        animacioncarta.play();
+    }
 
     @FXML
     public void initialize() {
@@ -146,7 +155,7 @@ public class MemoryController {
             gestorImagenes.cargarRecursosNavidad();
             panelIzquierdo.setStyle("-fx-background-color: #143628;");
             panelDerecho.setStyle("-fx-background-color: #FFFDF7;");
-            NuevaPartida.setStyle("-fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-font-weight: bold;");
+            NuevaPartida.setStyle("-fx-background-color: #DC2626; -fx-text-fill: #FFFFFF;-fx-background-radius: 8; -fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 14;");
             tituloApp.setText("BLOQUES NAVIDEÑOS");
             textoTituloTablero.setText("¡Feliz Navidad! Encuentra los regalos");
             reproducirMusica("/co/edu/univalle/poe/mvc/music/fondo.mp3");
@@ -154,7 +163,7 @@ public class MemoryController {
         } else {
             panelIzquierdo.setStyle("-fx-background-color: #1E293B;");
             panelDerecho.setStyle("-fx-background-color: #EEF2F6;");
-            NuevaPartida.setStyle("-fx-background-color: #10B981; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-font-weight: bold;");
+            NuevaPartida.setStyle("-fx-background-color: #10B981; -fx-text-fill: #FFFFFF; -fx-background-radius: 8;-fx-cursor: hand; -fx-font-weight: bold; -fx-font-size: 14;");
             tituloApp.setText("BLOQUES DE MEMORIA");
             textoTituloTablero.setText("¡Bienvenido al desafío de memoria!");
             reproducirMusica("/co/edu/univalle/poe/mvc/music/normal.mp3");
@@ -171,7 +180,6 @@ public class MemoryController {
             mediaPlayer.stop();
             mediaPlayer.dispose();
         }
-
         URL recurso = getClass().getResource(rutaMp3);
         if (recurso != null) {
             Media media = new Media(recurso.toExternalForm());
@@ -315,13 +323,14 @@ public class MemoryController {
         if (resultado == ResultadoJugada.CARTA_REPETIDA) {
             return;
         }
-
+        animarCarta(botonesTablero[fila][columna]);
         switch (resultado) {
             case CARTA_VOLTEADA -> actualizarUI("Selecciona la segunda carta.");
             case PAREJA_ENCONTRADA -> actualizarUI("¡Pareja encontrada! Selecciona el siguiente bloque.");
             case PAREJA_INCORRECTA -> {
                 actualizarUI("Las cartas no coinciden. Intentalo de nuevo!");
                 iniciarPausa();
+                animarCarta(botonesTablero[fila][columna]);
             }
             case PARTIDA_GANADA -> {
                 actualizarUI("Completaste todas las parejas en " + partida.getIntentos() + " intentos!");
