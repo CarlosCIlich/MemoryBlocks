@@ -30,6 +30,10 @@ Se activará una apariencia navideña con música temática, nieve animada y
 cartas con ilustraciones especiales. Repite los cinco clics sobre el
 título para volver al modo normal.
 
+Versión ejecutable
+
+En la carpeta MemoryBlocksEjecutable se encuentra la versión desplegada del juego (Deployment/Build), que incluye los archivos necesarios para ejecutar el juego sin necesidad de abrir el proyecto desde un IDE.
+
 Tecnologías
 - Java
 - JavaFX / FXML
