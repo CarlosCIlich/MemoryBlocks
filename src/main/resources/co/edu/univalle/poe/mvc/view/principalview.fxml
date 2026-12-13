@@ -41,7 +41,7 @@
                         <Font name="System Bold" size="13.0" />
                     </font>
                 </Label>
-                <ComboBox fx:id="DificultadNivel" maxWidth="200" prefHeight="36.0" value="Fácil"
+                <ComboBox fx:id="DificultadNivel" maxWidth="220" prefHeight="36.0" value="Fácil"
                           style="-fx-background-color: #F8FAFC; -fx-background-radius: 8; -fx-font-size: 13px;">
                     <items>
                         <FXCollections fx:factory="observableArrayList">
@@ -54,19 +54,19 @@
             </VBox>
 
             <VBox spacing="10.0">
-                <Button fx:id="NuevaPartida" maxWidth="200" prefHeight="40" style="-fx-background-color: #10B981; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-cursor: hand;" text="Nueva partida" onAction="#onNuevaPartida">
+                <Button fx:id="NuevaPartida" maxWidth="220" prefHeight="40" style="-fx-background-color: #10B981; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-cursor: hand;" text="Nueva partida" onAction="#onNuevaPartida">
                     <font>
                         <Font name="System Bold" size="14.0" />
                     </font>
                 </Button>
 
-                <Button fx:id="GuardarPartida" disable="true" maxWidth="200" prefHeight="38" style="-fx-background-color: #3B82F6; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-cursor: hand;" text="Guardar partida" onAction="#onGuardarPartida">
+                <Button fx:id="GuardarPartida" disable="true" maxWidth="220" prefHeight="38" style="-fx-background-color: #3B82F6; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-cursor: hand;" text="Guardar partida" onAction="#onGuardarPartida">
                     <font>
                         <Font name="System Bold" size="13.0" />
                     </font>
                 </Button>
 
-                <Button fx:id="ContinuarPartida" maxWidth="200" prefHeight="38" style="-fx-background-color: #334155; -fx-text-fill: #E2E8F0; -fx-border-color: #475569; -fx-border-radius: 8; -fx-background-radius: 8; -fx-cursor: hand;" text="Continuar partida" onAction="#onCargarPartida">
+                <Button fx:id="ContinuarPartida" maxWidth="220" prefHeight="38" style="-fx-background-color: #334155; -fx-text-fill: #E2E8F0; -fx-border-color: #475569; -fx-border-radius: 8; -fx-background-radius: 8; -fx-cursor: hand;" text="Continuar partida" onAction="#onCargarPartida">
                     <font>
                         <Font name="System Bold" size="13.0" />
                     </font>

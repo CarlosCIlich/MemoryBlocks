@@ -7,7 +7,6 @@ import javafx.animation.TranslateTransition;
 import javafx.animation.ScaleTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -15,15 +14,12 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.animation.AnimationTimer;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.image.ImageView;
-import java.io.InputStream;
 import java.util.*;
 
 import java.io.IOException;
@@ -72,17 +68,7 @@ public class MemoryController {
     private Button[][] botonesTablero;
     private PauseTransition pausaActual;
     private GuardarSerializable guardar = new GuardarSerializable();
-
     private GestorImagenes gestorImagenes = new GestorImagenes();
-
-    private void animarCarta(Button boton) {
-        ScaleTransition animacioncarta = new ScaleTransition(Duration.millis(120), boton);
-        animacioncarta.setFromX(1.0);
-        animacioncarta.setToX(0.0); // se aplasta horizontalmente como girando
-        animacioncarta.setAutoReverse(true);
-        animacioncarta.setCycleCount(2); // vuelve a abrirse al tamaño normal
-        animacioncarta.play();
-    }
 
     @FXML
     public void initialize() {
@@ -91,6 +77,15 @@ public class MemoryController {
         EasterEgg();
         GuardarPartida.setDisable(true);
         ContinuarPartida.setDisable(!guardar.existePartidaGuardada());
+    }
+
+    private void animarCarta(Button boton) {
+        ScaleTransition animacioncarta = new ScaleTransition(Duration.millis(120), boton);
+        animacioncarta.setFromX(1.0);
+        animacioncarta.setToX(0.0); // se aplasta horizontalmente como girando
+        animacioncarta.setAutoReverse(true);
+        animacioncarta.setCycleCount(2); // vuelve a abrirse al tamaño normal
+        animacioncarta.play();
     }
 
     private void iniciarNieve() {
@@ -315,7 +310,7 @@ public class MemoryController {
     }
 
     private void onSeleccionarCarta(int fila, int columna) {
-        if (partida == null) {
+        if (partida == null || pausaActual != null) {
             return;
         }
 
@@ -330,7 +325,6 @@ public class MemoryController {
             case PAREJA_INCORRECTA -> {
                 actualizarUI("Las cartas no coinciden. Intentalo de nuevo!");
                 iniciarPausa();
-                animarCarta(botonesTablero[fila][columna]);
             }
             case PARTIDA_GANADA -> {
                 actualizarUI("Completaste todas las parejas en " + partida.getIntentos() + " intentos!");
@@ -401,6 +395,7 @@ public class MemoryController {
         detenerPausaActiva();
         pausaActual = new PauseTransition(Duration.seconds(1));
         pausaActual.setOnFinished( event -> {
+            pausaActual = null;
             if(partida != null) {
                 partida.finalizarPausa();
                 actualizarUI("Selecciona el primer bloque.");
