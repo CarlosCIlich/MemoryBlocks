@@ -30,9 +30,9 @@ Se activará una apariencia navideña con música temática, nieve animada y
 cartas con ilustraciones especiales. Repite los cinco clics sobre el
 título para volver al modo normal.
 
-Versión ejecutable
+Descarga del juego:
 
-En la carpeta MemoryBlocksEjecutable se encuentra la versión desplegada del juego (Deployment/Build), que incluye los archivos necesarios para ejecutar el juego sin necesidad de abrir el proyecto desde un IDE.
+La versión ejecutable de Memory Blocks se encuentra disponible en la sección Releases de este repositorio. Allí podrás descargar el archivo .zip con los archivos necesarios para ejecutar el juego, sin necesidad de descargar el código fuente ni abrir el proyecto desde un IDE.
 
 Tecnologías
 - Java
