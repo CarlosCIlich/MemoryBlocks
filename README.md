@@ -34,6 +34,10 @@ Descarga del juego:
 
 La versión ejecutable de Memory Blocks se encuentra disponible en la sección Releases de este repositorio. Allí podrás descargar el archivo .zip con los archivos necesarios para ejecutar el juego, sin necesidad de descargar el código fuente ni abrir el proyecto desde un IDE.
 
+JavaDocs:
+
+En la carpeta docs se encuentra la documentación JavaDoc del proyecto, que contiene información detallada sobre las clases, atributos, métodos y enumeraciones implementados. Esta documentación permite consultar y comprender la estructura y el funcionamiento del código fuente.
+
 Tecnologías
 - Java
 - JavaFX / FXML
